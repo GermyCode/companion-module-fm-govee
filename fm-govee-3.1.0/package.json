@@ -16,7 +16,7 @@
 		"colorsys": "^1.0.22"
 	},
 	"devDependencies": {
-		"@companion-module/tools": "2.7.2",
+		"@companion-module/tools": "3.2.1",
 		"eslint": "^9.36.0"
 	},
 	"type": "module"
