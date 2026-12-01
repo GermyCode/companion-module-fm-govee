@@ -18,7 +18,7 @@ Verbose mode - Can be enabled for more detaled logs, for debug and troubleshooti
 
 Update Interval - Periodically get information from the device at the specified interval
 
-*Note:* The Govee API has rate-limits. Up to 10000 commands can be sent per day. If you attempt to do more than this, you will get an error.
+*Note:* The cloud API has endpoint-specific rate limits. State polling has a minimum interval of 3000 ms (default 60000 ms). The API counters are local rolling 60-second estimates, not account-wide quota reports. Commands are not automatically throttled or retried. See the [Govee API documentation](https://developer.govee.com/reference/get-devices-status) for limits.
 
 For snapshots and scenes, you have to make them in the govee app first then they will show up here to use.
 
@@ -55,7 +55,9 @@ For snapshots and scenes, you have to make them in the govee app first then they
 * Device user defined name
 * Last set power state
 * Last set brightness level
-* Last set color
+* Last set color (unchanged: last successful module color command)
+* API-reported RGB and Kelvin values (may both be present; neither implies an active color mode)
+* Local API request counters
 * Min and Max kelvin color temperatures
 * Max number of segments
 * Current snapshot
@@ -71,6 +73,16 @@ For snapshots and scenes, you have to make them in the govee app first then they
 * General premade buttons to help with the initial page setup, or just to learn about the features
 
 ## Updates
+
+## V3.1.0
+
+* Cloud-only configuration; removed unfinished LAN settings.
+* Fixed initial device discovery, configuration lifecycle, preset/action validation, stale requests and polling cleanup.
+* Centralized HTTP handling, unique request IDs, timeouts and response validation.
+* Improved scene discovery/recall, segment validation, H60A1 main/ring brightness handling and Refresh Device.
+* Added local rolling request counters and separate API-reported RGB/Kelvin variables without changing the existing last-set color variable.
+* Serialized control actions per connection; stale polls cannot overwrite commands. Transient initialization failures retry with 30-second to 5-minute backoff. Polling remains opt-in; no control retries or quota throttling.
+* Preserved existing action, option, variable, feedback, preset and configuration IDs.
 
 ## V3.0.0
 

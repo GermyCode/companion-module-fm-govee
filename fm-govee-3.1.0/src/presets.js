@@ -1,5 +1,7 @@
 import { combineRgb } from '@companion-module/base';
 
+const FONT_SCALE = 1.5;
+
 export default function initPresets() {
 	const presets = {};
 
@@ -18,14 +20,16 @@ export default function initPresets() {
 	// #### Main ####
 	// ##############
 
-	presets.power_on = {
+	presets['power_on'] = {
 		type: 'simple',
 		name: 'Power On',
+		notes: 'Powers On The Device',
 		style: {
-			text: 'Power On',
-			size: '18',
+			text: 'Power\nOn',
+			size: 18 / FONT_SCALE,
 			color: white,
-			bgcolor: black
+			bgcolor: black,
+    		alignment: 'center:center',
 		},
 		steps: [
 			{
@@ -48,18 +52,19 @@ export default function initPresets() {
 					option: 'on',
 				},
 				style: {
-					bgcolor: '#003300',
+					bgcolor: 0x003300,
 					color: white,
 				},
 			},
 		]
 	}
-	presets.power_off = {
+	presets['power_off'] = {
 		type: 'simple',
-		name: 'Turn Off',
+		name: 'Power Off',
+		notes: 'Powers Off The Device',
 		style: {
-			text: 'Turn Off',
-			size: '18',
+			text: 'Power\nOff',
+			size: 18 / FONT_SCALE,
 			color: white,
 			bgcolor: black
 		},
@@ -84,19 +89,19 @@ export default function initPresets() {
 					option: 'off',
 				},
 				style: {
-					bgcolor: '#330000',
+					bgcolor: 0x330000,
 					color: white,
 				},
 			},
 		]
 	}
-	presets.power_toggle = {
+	presets['power_toggle'] = {
 		type: 'simple',
-		category: 'Main',
-		name: 'Toggle',
+		name: 'Power Toggle',
+		notes: 'Power Toggles The Device. On -> Off, Off -> On',
 		style: {
-			text: 'Toggle',
-			size: '18',
+			text: 'Power\nToggle',
+			size: 18 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -121,7 +126,7 @@ export default function initPresets() {
 					option: 'on',
 				},
 				style: {
-					bgcolor: '#003300',
+					bgcolor: 0x003300,
 					color: white,
 				},
 			},
@@ -131,20 +136,20 @@ export default function initPresets() {
 					option: 'off',
 				},
 				style: {
-					bgcolor: '#330000',
+					bgcolor: 0x330000,
 					color: white,
 				},
 			},
 		]
 	}
 
-	presets.brightness_100 = {
+	presets['brightness_100'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'Brightness_100',
+		notes: 'Sets Brightness to 100',
 		style: {
-			text: 'Set to 100',
-			size: '20',
+			text: 'Set to\n100',
+			size: 20 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -163,13 +168,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.brightness_50 = {
+	presets['brightness_50'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'Brightness_50',
+		notes: 'Sets Brightness to 50',
 		style: {
-			text: 'Set to 50',
-			size: '20',
+			text: 'Set to\n50',
+			size: 20 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -188,13 +193,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.brightness_20 = {
+	presets['brightness_20'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'Brightness_20',
+		notes: 'Sets Brightness to 20',
 		style: {
-			text: 'Set to 20',
-			size: '20',
+			text: 'Set to\n20',
+			size: 20 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -213,13 +218,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.brightness_0 = {
+	presets['brightness_0'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'Brightness_0',
+		notes: 'Sets Brightness to 0',
 		style: {
-			text: 'Set to 0',
-			size: '20',
+			text: 'Set to\n0',
+			size: 20 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -239,13 +244,13 @@ export default function initPresets() {
 		feedbacks: []
 	}
 
-	presets.snapshot = {
+	presets['snapshot'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'snapshot',
+		notes: 'Recalls A Snapshot',
 		style: {
-			text: 'Set Snapshot',
-			size: '16',
+			text: 'Set\nSnapshot',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -264,13 +269,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.dynamic_scene = {
+	presets['dynamic_scene'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'dynamicScene',
+		notes: 'Recalls A Dynamic Scene',
 		style: {
-			text: 'Dynamic Scene',
-			size: '16',
+			text: 'Dynamic\nScene',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -289,13 +294,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.diy_scene = {
+	presets['diy_scene'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'diyScene',
+		notes: 'Recalls A DIY Scene',
 		style: {
-			text: 'DIY Scene',
-			size: '20',
+			text: 'DIY\nScene',
+			size: 20 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -315,13 +320,13 @@ export default function initPresets() {
 		feedbacks: []
 	}
 
-	presets.gradient_on = {
+	presets['gradient_on'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'gradientOn',
+		notes: 'Placeholder',
 		style: {
-			text: 'Gradient On',
-			size: '16',
+			text: 'Gradient\nOn',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -352,13 +357,13 @@ export default function initPresets() {
 			},
 		]
 	}
-	presets.gradient_off = {
+	presets['gradient_off'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'gradientOff',
+		notes: 'Placeholder',
 		style: {
-			text: 'Gradient Off',
-			size: '16',
+			text: 'Gradient\nOff',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -389,13 +394,13 @@ export default function initPresets() {
 			},
 		]
 	}
-	presets.gradient_toggle = {
+	presets['gradient_toggle'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'gradientToggle',
+		notes: 'Placeholder',
 		style: {
-			text: 'Gradient Toggle',
-			size: '16',
+			text: 'Gradient\nToggle',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -427,10 +432,10 @@ export default function initPresets() {
 		]
 	}
 
-	presets.color_red = {
+	presets['color_red'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'colorRed',
+		notes: 'Placeholder',
 		style: {
 			text: '',
 			size: '',
@@ -454,10 +459,10 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_green = {
+	presets['color_green'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'colorGreen',
+		notes: 'Placeholder',
 		style: {
 			text: '',
 			size: '',
@@ -481,10 +486,10 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_blue = {
+	presets['color_blue'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'colorBlue',
+		notes: 'Placeholder',
 		style: {
 			text: '',
 			size: '',
@@ -508,10 +513,10 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_white = {
+	presets['color_white'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'colorWhite',
+		notes: 'Placeholder',
 		style: {
 			text: '',
 			size: '',
@@ -536,13 +541,13 @@ export default function initPresets() {
 		feedbacks: []
 	}
 
-	presets.color_2000K = {
+	presets['color_2000K'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'color2000K',
+		notes: 'Placeholder',
 		style: {
 			text: '2000',
-			size: '20',
+			size: 20 / FONT_SCALE,
 			color: black,
 			bgcolor: combineRgb(255, 137, 27),
 		},
@@ -563,13 +568,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_3700K = {
+	presets['color_3700K'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'color3700K',
+		notes: 'Placeholder',
 		style: {
 			text: '3700',
-			size: '20',
+			size: 20 / FONT_SCALE,
 			color: black,
 			bgcolor: combineRgb(255, 201, 148),
 		},
@@ -590,13 +595,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_5500K = {
+	presets['color_5500K'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'color5500K',
+		notes: 'Placeholder',
 		style: {
 			text: '5500',
-			size: '20',
+			size: 20 / FONT_SCALE,
 			color: black,
 			bgcolor: combineRgb(255, 236, 224),
 		},
@@ -617,13 +622,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_7200K = {
+	presets['color_7200K'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'color7200K',
+		notes: 'Placeholder',
 		style: {
 			text: '7200',
-			size: '20',
+			size: 20 / FONT_SCALE,
 			color: black,
 			bgcolor: combineRgb(240, 241, 255),
 		},
@@ -644,13 +649,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.color_9000K = {
+	presets['color_9000K'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'color9000K',
+		notes: 'Placeholder',
 		style: {
 			text: '9000',
-			size: '20',
+			size: 20 / FONT_SCALE,
 			color: black,
 			bgcolor: combineRgb(214, 225, 255),
 		},
@@ -672,13 +677,13 @@ export default function initPresets() {
 		feedbacks: []
 	}
 
-	presets.segment_brightness = {
+	presets['segment_brightness'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'segmentBrightness',
+		notes: 'Placeholder',
 		style: {
 			text: 'Segment\\n[0,1,2]\\nto 100',
-			size: '16',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -698,13 +703,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.segment_color_red = {
+	presets['segment_color_red'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'segmentColorRed',
+		notes: 'Placeholder',
 		style: {
 			text: 'Segment\\n[0,1,2]\\nto red',
-			size: '16',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: dark_red,
 		},
@@ -724,13 +729,13 @@ export default function initPresets() {
 		],
 		feedbacks: []
 	}
-	presets.segment_color_green = {
+	presets['segment_color_green'] = {
 		type: 'simple',
-		category: 'Main',
 		name: 'segmentColorGreen',
+		notes: 'Placeholder',
 		style: {
 			text: 'Segment\\n[3,4,5]\\nto green',
-			size: '16',
+			size: 16 / FONT_SCALE,
 			color: white,
 			bgcolor: dark_green,
 		},
@@ -755,13 +760,13 @@ export default function initPresets() {
 	// #### Other ####
 	// ###############
 
-	presets.refreshDevice = {
+	presets['refreshDevice'] = {
 		type: 'simple',
-		category: 'Other',
 		name: 'refreshDevice',
+		notes: 'Placeholder',
 		style: {
-			text: 'Refresh Device',
-			size: '18',
+			text: 'Refresh\nDevice',
+			size: 18 / FONT_SCALE,
 			color: white,
 			bgcolor: black,
 		},
@@ -781,7 +786,7 @@ export default function initPresets() {
 
 	const structure = [
 		{
-			id: 'main',
+			id: 'Main',
 			name: 'Main',
 			definitions: [
 				'power_on',
@@ -808,7 +813,13 @@ export default function initPresets() {
 				'color_9000K',
 				'segment_brightness',
 				'segment_color_red',
-				'segment_color_green',
+				'segment_color_green'
+			]
+		},
+		{
+			id: 'other',
+			name: 'Other',
+			definitions: [
 				'refreshDevice'
 			]
 		}

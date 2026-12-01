@@ -1,8 +1,4 @@
-import { Regex } from '@companion-module/base';
-
 export default function	getConfigFields() {
-	let self = this;
-
 	return [
 		{
 			type: 'static-text',
@@ -12,38 +8,19 @@ export default function	getConfigFields() {
 			value: 'This module controls Govee lights. See the HELP file for more information and how to get started.',
 		},
 		{
-			type: 'checkbox',
-			id: 'apitype',
-			width: '12',
-			label: 'Use Local API',
-			tooltip: 'The lan api has to be enabled on the device through the app for this to work',
-			default: false
-		},
-		{
 			type: 'textinput',
 			id: 'api_key',
 			label: 'Govee API Key',
 			width: 12,
 			default: '',
-			isVisibleExpression: '$(options:apitype) == false'
 		},
 		{
 			type: 'dropdown',
 			id: 'govee_device',
 			label: 'Govee Device (Auto Detected)',
 			width: 12,
-			default: self.GOVEE_DEVICES[0].id,
-			choices: self.GOVEE_DEVICES,
-			isVisibleExpression: '$(options:apitype) == false'
-		},
-		{
-			type: 'textinput',
-			id: 'local_api_device_ip',
-			label: 'Device IP',
-			width: 12,
-			default: '',
-			tooltio: 'To assign multiple devices, separate them using commas, "ip_address1,ip_address2,..."',
-			isVisibleExpression: '$(options:apitype) == true'
+			default: 'select',
+    		choices: this.GOVEE_DEVICES.map(({ id, label }) => ({ id, label })),
 		},
 		{
 			type: 'checkbox',
@@ -55,9 +32,9 @@ export default function	getConfigFields() {
 		{
 			type: 'number',
 			id: 'intervalAmmount',
-			label: 'How frequently to request data in ms. Default 60000ms = 1 minute. Minimum 500ms',
+			label: 'How frequently to request data in ms. Default 60000ms = 1 minute. Minimum 3000ms',
 			width: 12,
-			min: 500,
+			min: 3000,
 			default: 60000,
 			isVisibleExpression: '$(options:intervalEnabled) === true'
 		},

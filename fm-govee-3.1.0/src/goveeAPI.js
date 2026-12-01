@@ -1,6 +1,5 @@
-// this is more up-to-date than 'node-govee-led'
-// put here because of management purposes
 import axios from 'axios';
+import { randomUUID } from 'node:crypto';
 
 export default class GoveeLED {
 	constructor(config) {
@@ -8,37 +7,73 @@ export default class GoveeLED {
 		this.mac = config.mac
 		this.sku = config.sku
 		this.basePath = "https://openapi.api.govee.com/router/api/v1"
+		this.onRequest = config.onRequest;
+		this.isActive = config.isActive ?? (() => true);
+		this.controlTail = Promise.resolve();
+		this.controlPending = 0;
+		this.controlRevision = 0;
 	}
 
-	request(endpoint, reqData, method) {
-		return new Promise( ( resolve, reject ) => {
+	// Reserve the next control slot. Release it in the action's finally block.
+	async acquireControl() {
+		const previous = this.controlTail;
+		let release;
+		this.controlTail = new Promise(resolve => { release = resolve; });
+		this.controlPending++;
+		this.controlRevision++;
+		await previous;
+		return () => {
+			this.controlPending--;
+			this.controlRevision++;
+			release();
+		};
+	}
 
-			if (this.mac === "") return reject(new Error("No MAC Address provided."));
-			if (this.sku === "") return reject(new Error("No Model provided."));
-			let reqURL = this.basePath + endpoint;
+	async request(endpoint, reqData, method) {
+		if (!this.isActive()) throw new Error('Govee connection changed.');
+		const isDiscovery = endpoint === '/user/devices';
 
-			var data = JSON.stringify(reqData);
+		if (!this.apiKey) throw new Error('No Govee API key provided.');
 
-			var config = {
-				method: method,
-				url: reqURL,
-				headers: { 
-					'Govee-API-Key': this.apiKey, 
-					'Content-Type': 'application/json'
-				},
-				data: data
-			};
-			axios(config)
-			.then((response) => resolve(response.data))
-			.catch((error) => reject(error));
+		if (!isDiscovery) {
+			if (!this.mac) throw new Error('No MAC address provided.');
+			if (!this.sku) throw new Error('No model provided.');
+		}
+
+		this.onRequest?.(endpoint, this.mac);
+
+		const response = await axios({
+			method: method,
+			url: this.basePath + endpoint,
+			timeout: 10000,
+			headers: { 
+				'Govee-API-Key': this.apiKey, 
+				'Content-Type': 'application/json'
+			},
+			...(method.toLowerCase() !== 'get' && {
+				data: {...reqData, requestId: randomUUID()}
+			})
 		});
+		const body = response.data;
+
+		if (!body || Number(body.code) !== 200) {
+			const error = new Error(
+				body?.msg ??
+				body?.message ??
+				'Invalid response from Govee'
+			);
+
+			error.status = Number(body?.code);
+			throw error;
+		}
+
+		return body;
 	}
 
 	setPowerSwitch(state) {
 		if (!Number.isInteger(state)) throw new Error("Power Switch State Provided is Not A Number");
 		if (state < 0 || state > 1) throw new Error("Invalid Power Switch State, 0 For Off, 1 For On");
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -58,7 +93,6 @@ export default class GoveeLED {
 		if (!Number.isInteger(brightnessLevel)) throw new Error("Brightness Level Provided is Not A Number");
 		if (brightnessLevel < 1 || brightnessLevel > 100) throw new Error("Brightness Level Provided is Not From 1-100");
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -73,16 +107,16 @@ export default class GoveeLED {
 		return this.request(endpoint, reqData, "post");
 	}
 
-	setSegmentBrightness(brightnessLevel, segment, res) {
+	async setSegmentBrightness(brightnessLevel, segment) {
 		if (!Number.isInteger(brightnessLevel)) throw new Error("Brightness Level Provided is Not A Number");
 		if (brightnessLevel < 0 || brightnessLevel > 100) throw new Error("Brightness Level Provided is Not From 1-100");
 		var endpoint = '/device/control';
 		let thisseg = [...segment];
-		if (this.sku === "H60A1" && thisseg.length > 13) {
-			let lastSeg = thisseg.splice(13);
+		if (this.sku === "H60A1" && thisseg.includes(13) && thisseg.some(id => id !== 13)) {
+			const lastSeg = [13];
+			thisseg = thisseg.filter(id => id !== 13);
 			// do the last segment (main light) first
 			var reqData1 = {
-				"requestId": "1",
 				"payload": {
 					"sku": this.sku,
 					"device": this.mac,
@@ -98,7 +132,6 @@ export default class GoveeLED {
 			};
 			// now do the rest of the segments (ring)
 			var reqData = {
-				"requestId": "1",
 				"payload": {
 					"sku": this.sku,
 					"device": this.mac,
@@ -112,10 +145,10 @@ export default class GoveeLED {
 					}
 				}
 			};
-			return this.request(endpoint, reqData, "post"), this.request(endpoint, reqData1, "post");
+			await this.request(endpoint, reqData1, "post");
+			return await this.request(endpoint, reqData, "post");
 		}
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -139,7 +172,6 @@ export default class GoveeLED {
 			toggle = 0
 		}
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -161,7 +193,7 @@ export default class GoveeLED {
 		function hex2rgb(hex) {
 			var shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
 			hex = hex.replace(shorthandRegex, function(m, r, g, b) {
-				return r + r + g + g + b + b;
+				return '#' + r + r + g + g + b + b;
 			});
 
 			var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -175,7 +207,6 @@ export default class GoveeLED {
 		var RGBconv = hex2rgb(hexCode);
 		var APIconv = ((RGBconv.r & 0xFF) << 16) | ((RGBconv.g & 0xFF) << 8) | ((RGBconv.b & 0xFF) << 0);
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -192,7 +223,6 @@ export default class GoveeLED {
 
 	setColorTemperature(temperatureLevel) {
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -214,7 +244,7 @@ export default class GoveeLED {
 		function hex2rgb(hex) {
 			var shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
 			hex = hex.replace(shorthandRegex, function(m, r, g, b) {
-				return r + r + g + g + b + b;
+				return '#' + r + r + g + g + b + b;
 			});
 
 			var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -229,7 +259,6 @@ export default class GoveeLED {
 		var APIconv = ((RGBconv.r & 0xFF) << 16) | ((RGBconv.g & 0xFF) << 8) | ((RGBconv.b & 0xFF) << 0);
 
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -249,7 +278,6 @@ export default class GoveeLED {
 
 	setSnapshot(snapshot) {
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -266,7 +294,6 @@ export default class GoveeLED {
 
 	getDynamicScenes() {
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -278,7 +305,6 @@ export default class GoveeLED {
 
 	setDynamicScene(scene) {
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -295,7 +321,6 @@ export default class GoveeLED {
 
 	getDIYScenes() {
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -307,7 +332,6 @@ export default class GoveeLED {
 
 	setDIYScene(scene) {
 		var reqData = {
-			"requestId": "1",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac,
@@ -323,33 +347,21 @@ export default class GoveeLED {
 	}
 
 	async getDevices() {
-		return new Promise( ( resolve, reject ) => {
+		const response = await this.request(
+			'/user/devices',
+			undefined,
+			'get'
+		);
 
-			var reqData = {};
-			var endpoint = `/user/devices`;
-			let reqURL = this.basePath + endpoint;
+		if (!Array.isArray(response.data)) {
+			throw new Error('Invalid device list received from Govee.');
+		}
 
-			var data = JSON.stringify(reqData);
-
-			var config = {
-				method: "get",
-				url: reqURL,
-				headers: { 
-					'Govee-API-Key': this.apiKey, 
-					'Content-Type': 'application/json'
-				},
-				data: data
-			}
-
-			axios(config)
-				.then((response) => {resolve(response.data.data)})
-				.catch((error) => reject(error));
-		})
+		return response.data;
 	}
 
 	getState() {
 		var reqData = {
-			"requestId": "uuid",
 			"payload": {
 				"sku": this.sku,
 				"device": this.mac

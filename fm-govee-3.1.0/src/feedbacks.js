@@ -15,7 +15,7 @@ export function initFeedbacks() {
 		description: 'Indicate if Device is On or Off based on last known power state',
 		defaultStyle: {
 			color: foregroundColor,
-			bgcolor: '#330000',
+			bgcolor: combineRgb(51, 0, 0),
 		},
 		options: [
 			{
@@ -30,12 +30,9 @@ export function initFeedbacks() {
 			},
 		],
 		callback: function (feedback) {
-			if (self.INFO && self.INFO.power) {
-				if (self.INFO.power === feedback.options.option) {
-					return true;
-				}
-			}
-			return false
+			if (!self.deviceReady) return false;
+
+			return self.INFO.power === feedback.options.option;
 		}
 	},
 	feedbacks.gradientState = {
@@ -60,44 +57,13 @@ export function initFeedbacks() {
 			},
 		],
 		callback: function (feedback) {
-			let opt = feedback.options.option === 'on' ? true : false
-			if (self.INFO && self.INFO.gradienttoggle) {
-				if (self.INFO.gradienttoggle === opt) {
-					return true;
-				}
-			}
-			return false
+			if (!self.deviceReady) return false;
+
+			const opt = feedback.options.option === 'on';
+
+			return self.INFO.gradienttoggle === opt;
 		}
 	},
-	// feedbacks.currentColor = {
-	// 	type: 'boolean',
-	// 	name: 'Last Power State',
-	// 	description: 'Indicate if Device is On or Off based on last known power state',
-	// 	defaultStyle: {
-	// 		color: foregroundColor,
-	// 		bgcolor: backgroundColorRed,
-	// 	},
-	// 	options: [
-	// 		{
-	// 			type: 'dropdown',
-	// 			label: 'Indicate in X State',
-	// 			id: 'option',
-	// 			default: 'on',
-	// 			choices: [
-	// 				{ id: 'off', label: 'Off' },
-	// 				{ id: 'on', label: 'On' },
-	// 			],
-	// 		},
-	// 	],
-	// 	callback: function (feedback) {
-	// 		if (self.INFO && self.INFO.power) {
-	// 			if (self.INFO.power === feedback.options.option) {
-	// 				return true;
-	// 			}
-	// 		}
-	// 		return false
-	// 	}
-	// }
 
 	self.feedbackIds = Object.keys(feedbacks);
 	self.setFeedbackDefinitions(feedbacks);

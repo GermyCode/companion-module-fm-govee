@@ -4,7 +4,7 @@
 	"name": "fm-govee",
 	"shortname": "FM-Govee",
 	"description": "Companion module for controlling Govee lights",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"license": "MIT",
 	"repository": "git+https://github.com/GermyCode/companion-module-fm-govee.git",
 	"bugs": "https://github.com/GermyCode/companion-module-fm-govee/issues",
